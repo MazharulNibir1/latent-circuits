@@ -1,0 +1,23 @@
+{
+ "max_embedding_err": 2.8199664825478976e-14,
+ "rank_J_max": 4,
+ "max_perturbation_err": 3.241851231905457e-14,
+ "mean_perturbation_effect": 0.16884100427003074,
+ "orthogonal_perturbation_effect": 3.219646771412954e-14,
+ "smoke": false,
+ "seconds": 3.364712953567505,
+ "config": {
+  "seed": 0,
+  "n": 4,
+  "N": 100,
+  "n_systems": 20,
+  "t_max": 3.0,
+  "n_times": 50,
+  "delta": 0.3
+ },
+ "config_key": "b2d8c4c81b33dd6a",
+ "torch": "2.9.1+cu128",
+ "device": "cuda",
+ "peak_ram_gb": 1.552316,
+ "peak_gpu_reserved_gb": 1.249902592
+}

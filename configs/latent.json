@@ -1,0 +1,13 @@
+{
+ "seed": 0, "variants": ["code", "paper"], "primary_variant": "code",
+ "rnn": {"n_nets": 24, "N": 50, "alpha": 0.2, "sigma_rec": 0.15, "sigma_in": 0.01, "train_repeats": 25,
+         "epochs": 500, "batch_size": 128, "lr": 0.01, "weight_decay": 0.001, "lambda_r": 0.05, "lambda_orth": 1.0},
+ "include": {"max_nets": 20, "min_task_r2": 0.8, "min_accuracy": 0.9},
+ "fit": {"n": 8, "alpha": 0.2, "sigma_rec": 0.15, "epochs": 500, "batch_size": 128, "lr": 0.02, "weight_decay": 0.001, "l_y": 1.0},
+ "n_inits": 100, "n_best": 10, "n_shuffles": 100, "fit_repeats": 25, "eval_repeats": 5, "behaviour_repeats": 20,
+ "doses": [0.25, 0.5, 0.75, 1.0], "n_random_perturbations": 100, "n_random_Q": 1000,
+ "stim_sizes": [0.05, 0.1, 0.2, 0.4, 0.8], "stim_main": 0.2, "planted_inits": 100, "planted_obs_noise": 0.02,
+ "smoke": {"variants": ["code"], "rnn": {"n_nets": 3, "epochs": 40}, "include": {"min_task_r2": -99, "min_accuracy": 0},
+           "fit": {"epochs": 30}, "n_inits": 6, "n_best": 3, "n_shuffles": 6, "behaviour_repeats": 5,
+           "n_random_perturbations": 10, "n_random_Q": 50, "planted_inits": 6}
+}

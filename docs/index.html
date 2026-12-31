@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latent circuits: circuits inside neural manifolds</title>
+<meta name="description" content="A code reproduction of the argument that neural manifolds and neural circuits are two views of one computation, with four extension experiments.">
+<style>:root{color-scheme:light;
+--bg:#ffffff;--bg2:#f5f5f7;--surface:#f5f5f7;--ink:#1d1d1f;--ink2:#6e6e73;--line:#d2d2d7;--grid:#e8e8ed;--accent:#0071e3;--link:#0066cc;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;
+--good:#0b7a2a;--goodbg:#e3f3e7;--warn:#8a5a00;--warnbg:#fbefd2;--bad:#b3261e;--badbg:#fbe4e2;--neutral:#55555a;--neutralbg:#e8e8ed;
+--gooddot:#1faa4b;--warndot:#f2a600;--baddot:#e5484d;--neutraldot:#a1a1a6;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
+.dark{color-scheme:dark;
+--bg:#000000;--bg2:#161617;--surface:#161617;--ink:#f5f5f7;--ink2:#a1a1a6;--line:#424245;--grid:#2a2a2d;--accent:#2997ff;--link:#2997ff;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;
+--good:#5fd07a;--goodbg:#12301c;--warn:#f0c060;--warnbg:#3a2c0c;--bad:#ff8a80;--badbg:#3d1614;--neutral:#c7c7cc;--neutralbg:#2a2a2d;
+background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+::selection{background:#0071e3;color:#fff}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 22px}
+.narrow{max-width:700px;margin-left:auto;margin-right:auto}
+
+/* local nav */
+nav.top{position:sticky;top:0;z-index:30;background:rgba(22,22,23,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#f5f5f7}
+nav.top .wrap{display:flex;gap:26px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav.top .wrap::-webkit-scrollbar{display:none}
+nav.top a{color:#d2d2d7;font-size:12.5px;letter-spacing:0}
+nav.top a:hover{color:#fff;text-decoration:none}
+nav.top .brand{font-size:21px;font-weight:600;color:#f5f5f7;letter-spacing:-.01em}
+nav.top .sp{flex:1}
+nav.top a.cta{background:#0071e3;color:#fff;border-radius:980px;padding:5px 13px;font-size:12.5px}
+nav.top a.cta:hover{background:#0077ed}
+
+/* hero */
+header.hero{position:relative;background:#000;color:#f5f5f7;overflow:hidden;min-height:min(880px,96vh);display:flex;flex-direction:column;text-align:center}
+header.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+header.hero canvas:active{cursor:grabbing}
+header.hero .copy{position:relative;pointer-events:none;padding:64px 22px 0;max-width:900px;margin:0 auto}
+header.hero .copy a,header.hero .copy button{pointer-events:auto}
+header.hero h1{font-size:clamp(40px,7.2vw,80px);line-height:1.05;font-weight:600;letter-spacing:-.022em;margin:0 0 16px;text-wrap:balance}
+header.hero p.lead{font-size:clamp(19px,2.3vw,26px);line-height:1.25;color:#a1a1a6;font-weight:400;margin:0 auto 26px;max-width:680px;text-wrap:balance}
+header.hero .hint{position:absolute;left:0;right:0;bottom:22px;font-size:12.5px;color:#86868b;pointer-events:none}
+header.hero .caption{position:absolute;left:0;right:0;bottom:46px;font-size:14px;color:#a1a1a6;pointer-events:none;padding:0 22px}
+.links{display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:center;align-items:center}
+.links a.primary,.btn-pill{display:inline-block;background:#0071e3;color:#fff;border-radius:980px;padding:11px 22px;font-size:17px;border:0;cursor:pointer;font-family:inherit}
+.links a.primary:hover,.btn-pill:hover{background:#0077ed;text-decoration:none}
+.links a:not(.primary),a.more{font-size:17px;color:var(--link);display:inline-flex;align-items:center;gap:5px}
+header.hero .links a:not(.primary){color:#2997ff}
+.links a:not(.primary)::after,a.more::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-top:1.6px solid currentColor;transform:rotate(45deg);margin-top:1px}
+
+/* bands */
+section{padding:clamp(70px,10vw,124px) 0;background:var(--bg)}
+section.gray{background:var(--bg2);--surface:#ffffff}
+section.dark{--surface:#161617}
+section h2{font-size:clamp(32px,5vw,56px);line-height:1.07;font-weight:600;letter-spacing:-.018em;margin:0 auto 14px;text-align:center;max-width:860px;text-wrap:balance}
+section p.sub{font-size:clamp(19px,2vw,24px);line-height:1.3;color:var(--ink2);margin:0 auto 12px;text-align:center;max-width:700px;text-wrap:balance}
+section h3{font-size:clamp(24px,3vw,32px);line-height:1.13;font-weight:600;letter-spacing:-.012em;margin:0 0 10px;text-wrap:balance}
+section h4{font-size:19px;font-weight:600;margin:22px 0 6px}
+p{margin:0 0 14px}
+.label{font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 8px}
+.block{margin-top:clamp(40px,6vw,72px)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,64px);align-items:center}
+.split.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media (max-width:820px){.split,.split.flip{grid-template-columns:minmax(0,1fr)}}
+
+/* big statistics */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:34px 28px;margin:clamp(34px,5vw,60px) 0 0;text-align:center}
+.stat .num{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .num small{font-size:.5em;font-weight:600;color:var(--ink2);letter-spacing:0}
+.stat .lab{font-size:15px;line-height:1.35;color:var(--ink2);margin:8px auto 0;max-width:230px}
+
+/* cards */
+.card{background:var(--surface);border-radius:22px;padding:clamp(22px,4vw,44px);margin:22px 0}
+.card>:last-child{margin-bottom:0}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 6px;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:2px 11px;font-size:13.5px;font-weight:600;white-space:nowrap;letter-spacing:0}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.neutral{background:var(--neutralbg);color:var(--neutral)}
+.caveat{font-size:15px;color:var(--ink2);margin-top:12px}
+.caveat b{color:var(--ink)}
+.note{font-size:14px;color:var(--ink2)}
+
+/* disclosure */
+details.more{margin:16px 0 0}
+details.more>summary{list-style:none;cursor:pointer;color:var(--link);font-size:17px;display:inline-flex;align-items:center;gap:7px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+details.more[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details.more>div{padding-top:14px}
+
+table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+table.t th,table.t td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:600;color:var(--ink2);font-size:13px}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+.scroll{overflow-x:auto}
+
+/* controls */
+.tabs{display:inline-flex;gap:2px;flex-wrap:wrap;margin:10px 0;background:var(--neutralbg);border-radius:20px;padding:3px}
+.tabs button{border:0;background:transparent;color:var(--ink);border-radius:980px;padding:6px 16px;font:14px var(--font);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.dark .tabs button[aria-pressed="true"]{background:#48484a}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 28px;margin:14px 0}
+.controls label{font-size:14px;color:var(--ink2);display:block}
+.controls label b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.controls input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+.controls button,.btn{border:0;background:var(--neutralbg);color:var(--ink);border-radius:980px;padding:7px 15px;font:14px var(--font);cursor:pointer}
+.readout{font-size:clamp(28px,4vw,40px);font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.1}
+.readout small{font-size:15px;font-weight:400;color:var(--ink2);letter-spacing:0;display:block;margin-top:4px}
+
+/* charts */
+figure.kit{margin:18px 0;background:var(--surface);border-radius:22px;padding:22px 24px 14px;position:relative}
+.card figure.kit{background:transparent;padding:0;border-radius:0;margin:14px 0 0}
+figure.kit .kt{font-weight:600;font-size:19px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+figure.kit .ks{font-size:14px;color:var(--ink2);margin-top:4px}
+figure.kit .kl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink);margin:10px 0 2px}
+figure.kit .kl span{display:inline-flex;align-items:center;gap:6px;cursor:default}
+figure.kit .kl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+figure.kit svg{display:block;width:100%;height:auto;overflow:visible}
+figure.kit svg text{fill:var(--ink2);font-size:12px;font-family:var(--font);letter-spacing:0}
+figure.kit svg text.lab{fill:var(--ink)}
+figure.kit .kfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+figure.kit .kfoot small{color:var(--ink2);font-size:12.5px;min-width:0;overflow-wrap:anywhere}
+figure.kit .kfoot button{border:0;background:none;color:var(--link);font:13px var(--font);cursor:pointer;padding:2px 0;white-space:nowrap;flex:none}
+figure.kit .ktable{display:none;margin-top:8px}
+figure.kit.showtable .ktable{display:block}
+.ktip{position:fixed;z-index:50;pointer-events:none;background:rgba(29,29,31,.94);color:#f5f5f7;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.35;max-width:290px;opacity:0;transition:opacity .08s;box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.ktip b{font-weight:600}
+
+/* architecture diagram */
+.arch{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:clamp(30px,5vw,56px)}
+@media (max-width:820px){.arch{grid-template-columns:minmax(0,1fr)}}
+.arch svg{width:100%;height:auto;display:block;overflow:visible}
+.arch .node{cursor:pointer;outline:none}
+.arch .node rect,.arch .node circle{fill:var(--surface);stroke:var(--line);stroke-width:1.2;transition:fill .25s,stroke .25s,stroke-width .25s}
+.arch .node.grp rect{fill:none;stroke-dasharray:5 5}
+.arch .node:hover rect,.arch .node:hover circle{stroke:var(--accent)}
+.arch .node.on rect,.arch .node.on circle{stroke:var(--accent);stroke-width:2.4;fill:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.arch .node.grp.on rect{fill:color-mix(in srgb,var(--accent) 6%,transparent)}
+.arch .node:focus-visible rect,.arch .node:focus-visible circle{stroke:var(--accent);stroke-width:2.4}
+.arch .node text{fill:var(--ink);font:600 15px var(--font);pointer-events:none;letter-spacing:-.005em}
+.arch .node text.sub{fill:var(--ink2);font:400 12px var(--font);letter-spacing:0}
+.arch .edge{fill:none;stroke-width:1.8;opacity:.9;transition:opacity .25s}
+.arch .ehead{transition:opacity .25s}
+.arch.focus .edge:not(.on),.arch.focus .ehead:not(.on){opacity:.42}.arch .edge.on{stroke-width:2.6}
+.arch .edge.flow{stroke:var(--ink2)}.arch .edge.excite{stroke:var(--s1)}.arch .edge.inhibit{stroke:var(--s8)}
+.arch .ehead.flow{fill:var(--ink2)}.arch .ehead.excite{fill:var(--s1)}.arch .ehead.inhibit{fill:var(--s8)}
+.arch .elabel{fill:var(--ink2);font:400 12px var(--font)}
+.arch .panel{min-height:210px}
+.arch .panel .role{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.arch .panel h3{margin:0 0 10px}
+.arch .panel p{color:var(--ink2);font-size:17px;margin:0 0 10px}
+.arch .panel p.here{font-size:15px;color:var(--ink)}
+.arch .panel .step{font-size:13px;color:var(--ink2);margin-top:16px;display:flex;gap:10px;align-items:center}
+.arch .panel .step button{border:0;background:var(--neutralbg);color:var(--ink);border-radius:50%;width:32px;height:32px;cursor:pointer;display:grid;place-items:center;padding:0}
+.arch .panel .step button::before{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-top:1.8px solid currentColor;transform:translateX(-1.5px) rotate(45deg)}
+.arch .panel .step button.prev::before{transform:translateX(1.5px) rotate(225deg)}
+.arch .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:8px}
+.arch .legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+
+/* verdict strip */
+.strip{margin:clamp(28px,4vw,48px) auto 0;max-width:820px;text-align:center}
+.strip .dots{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.strip .dots button{width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--neutraldot);transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.strip .dots button.good{background:var(--gooddot)}.strip .dots button.warn{background:var(--warndot)}.strip .dots button.bad{background:var(--baddot)}
+.strip .dots button:hover{transform:scale(1.18)}
+.strip .dots button.on{transform:scale(1.18);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+section.gray .strip .dots button.on{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--ink)}
+.strip .key{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);margin-top:16px}
+.strip .key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.strip .say{margin:22px auto 0;max-width:640px;min-height:92px}
+.strip .say .what{font-size:19px;font-weight:600;line-height:1.3;text-wrap:balance}
+.strip .say .got{font-size:15px;color:var(--ink2);margin-top:6px}
+
+footer{padding:34px 0 60px;background:var(--bg2);color:var(--ink2);font-size:12.5px;line-height:1.5}
+footer p{margin:0 0 8px}
+@media (max-width:600px){body{font-size:16px}table.t{font-size:13px}.pill{white-space:normal;border-radius:12px}figure.kit{padding:18px 16px 12px;border-radius:18px}.card{border-radius:18px}nav.top a:not(.brand):not(.cta){display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (max-width:820px){.arch>div:first-child{overflow-x:auto;-webkit-overflow-scrolling:touch}.arch svg{min-width:560px}}
+</style>
+<style>#score{min-width:660px}#limits ul{list-style:none;padding:0;margin:28px 0 0}#limits li{padding:14px 0;border-top:1px solid rgba(255,255,255,.16);font-size:19px;line-height:1.4}#limits li:first-child{border-top:0}figure.kit .kfoot small{overflow-wrap:anywhere;min-width:0}figure.kit .kfoot button{white-space:nowrap;flex:none}</style>
+</head><body>
+<nav class="top"><div class="wrap"><a class="brand" href="#">latent-circuits</a><span class="sp"></span><a href="#architecture">Architecture</a><a href="#try">Try it</a><a href="#reproduction">Reproduction</a><a href="#extensions">Experiments</a><a href="#limits">Limits</a><a class="cta" href="https://github.com/MazharulNibir1/latent-circuits">Code</a></div></nav>
+
+<header class="hero"><canvas id="hero" aria-label="Trajectories of a two-unit circuit embedded in a three-neuron space, all lying on one plane"></canvas>
+<div class="copy"><h1>Circuits inside manifolds.</h1>
+<p class="lead">A small circuit can hide inside the activity of many neurons. Rebuilt in code, 20 of 24 preset checks of that idea held.</p>
+<div class="links"><a class="primary" href="https://github.com/MazharulNibir1/latent-circuits">Code on GitHub</a><a href="https://doi.org/10.1038/s41583-023-00693-x">Read the paper</a></div></div>
+<div class="caption">Illustrative: a two-unit circuit embedded in three neurons. Every path stays on one plane.</div><div class="hint">Drag to rotate</div></header>
+
+<section id="architecture"><div class="wrap"><h2>Eight units explain fifty neurons.</h2>
+<p class="sub">A small "latent" circuit is fitted to a network's activity, then tested against its wiring. Select a part.</p>
+<div id="arch"></div></div></section>
+
+<section id="try" class="gray"><div class="wrap"><h2>Two views, one system.</h2>
+<p class="sub">An illustrative toy, not project data: a two-unit circuit hidden in 40 neurons, simulated both ways in your browser.</p>
+<div class="split"><div><div class="chart" id="demoLatent"></div></div>
+<div><div class="readout" id="ro">0<small>largest gap between the 2-unit circuit and the 40-neuron network</small></div>
+<div class="controls">
+<label>Mutual inhibition <b id="wv"></b><input id="w" type="range" min="0" max="2" step="0.05" value="1.4"></label>
+<label>Head start of unit 1 <b id="dv"></b><input id="d" type="range" min="0" max="0.5" step="0.01" value="0.1"></label>
+<label>Change connection 2 to 1 <b id="pv"></b><input id="p" type="range" min="-1" max="1" step="0.05" value="0"></label>
+<button id="reQ" type="button">New random embedding</button></div>
+<p class="note">Raise inhibition above 1 and one unit wins. Change one small connection and all 1,600 large ones change, yet both views agree.</p>
+</div></div></div></section>
+
+<section id="reproduction"><div class="wrap"><h2>Twenty-four checks. Twenty held.</h2>
+<p class="sub">Pass rules were fixed before the runs. Three checks held partly and one failed.</p>
+<div id="strip"></div>
+<div class="stats">
+<div class="stat"><div class="num">20<small> / 24</small></div><div class="lab">preset checks reproduced</div></div>
+<div class="stat"><div class="num">16<small> / 24</small></div><div class="lab">trained networks learned the task</div></div>
+<div class="stat"><div class="num">0.88</div><div class="lab">match of fitted circuit to real wiring (published: 0.89)</div></div></div>
+<div class="block"><div class="chart" id="cConj"></div></div>
+<div class="block"><div class="chart" id="cPert"></div></div>
+<p class="caveat"><b>Caveats.</b> Eight of 24 networks took a shortcut and were excluded by a preset rule. Removing a predicted connection shifted choices as predicted, but random changes inside the same subspace often did as much.</p>
+<details class="more"><summary>Full scorecard and further caveats</summary><div>
+<div class="scroll"><table class="t" id="score">
+<tr><th>Check</th><th>Verdict</th><th>Published</th><th>Here</th></tr>
+<tr><td>Ring attractor (5 checks)</td><td><span class="pill good">Reproduced</span></td><td>qualitative</td><td>5 of 5</td></tr>
+<tr><td>Low-rank networks (4 checks)</td><td><span class="pill good">Reproduced</span> <span class="pill warn">Partly</span></td><td>qualitative</td><td>3 reproduced, 1 partly: one control was too weak to meet its bar</td></tr>
+<tr><td>Linear latent circuit (2 checks)</td><td><span class="pill good">Reproduced</span></td><td>exact identity</td><td>error about 3e-14</td></tr>
+<tr><td>Recover a circuit planted by hand</td><td><span class="pill warn">Partly</span></td><td>not in paper</td><td>weights r = 0.912, subspace 0.993</td></tr>
+<tr><td>Networks learn the task (output r2)</td><td><span class="pill bad">Not reproduced</span></td><td>0.93</td><td>0.76 over all 24; 0.886 over the 16 that learned</td></tr>
+<tr><td>Eight components hold the variance</td><td><span class="pill good">Reproduced</span></td><td>97.9%</td><td>98.4%</td></tr>
+<tr><td>8-unit circuit fits activity (held-out r2)</td><td><span class="pill warn">Partly</span></td><td>0.96</td><td>0.927 (bar was 0.93)</td></tr>
+<tr><td>Fitted circuit matches real wiring</td><td><span class="pill good">Reproduced</span></td><td>r = 0.89</td><td>r = 0.881</td></tr>
+<tr><td>Context inhibits irrelevant inputs; inputs excite their choice</td><td><span class="pill good">Reproduced</span></td><td>all clusters</td><td>16 of 16 on average; all eight signs right in 4 of 16</td></tr>
+<tr><td>The ten best fits agree</td><td><span class="pill good">Reproduced</span></td><td>r = 0.98</td><td>r = 0.984</td></tr>
+<tr><td>Circuits differ more between networks than between fits</td><td><span class="pill good">Reproduced</span></td><td>4.3</td><td>11.3 (direction matches, size differs)</td></tr>
+<tr><td>Removing a connection changes behaviour as predicted (2 checks)</td><td><span class="pill good">Reproduced</span></td><td>one network</td><td>right direction in 16 of 16; not specific within the subspace</td></tr>
+<tr><td>Decoder axis and circuit axis disagree (2 checks)</td><td><span class="pill good">Reproduced</span></td><td>one network</td><td>16 of 16; suppression ratio 0.85 against 0.18, stimulation shift 0.14 against 0.41</td></tr>
+<tr><td>Activity constrains the circuit beyond the task</td><td><span class="pill warn">Criterion met, weak evidence</span></td><td>significant</td><td>significant in 16 of 16, but the shuffled controls failed the task</td></tr>
+</table></div>
+<p>Values for trained networks use only the 16 that passed the inclusion rule (output r2 at least 0.8, accuracy at least 0.9), except the task-learning row. Published values are from the companion methods paper (Langdon and Engel 2025, <a href="https://doi.org/10.1038/s41593-025-01869-7">doi:10.1038/s41593-025-01869-7</a>), mostly for one example network. The numeric pass thresholds are this project's own.</p>
+<p><b>Noise level.</b> The methods paper's equation and its released code differ fivefold in noise. With the equation's value 0 of 24 networks passed inclusion, so those checks are not testable for that variant; results here use the code's value, chosen in advance.</p>
+<p><b>Agreement is not correctness.</b> In the planted-circuit control, repeated fits agree yet all return weights shrunk to about 72% of the truth. With the preference for small weights switched off, fits that explain activity as well as the true circuit (r2 0.962 against 0.961) correlate with the true weights at only 0.66 to 0.78. One planted circuit, examined after the fact.</p>
+</div></details>
+</div></section>
+
+<section id="extensions" class="gray"><div class="wrap"><h2>Four new experiments.</h2>
+<p class="sub">Each had a prediction and pass rule written first. Later findings are marked exploratory.</p>
+
+<div class="card"><div class="split"><div><p class="label">Experiment A1</p><h3>Does it report suppression that is not there?</h3>
+<p>Forty hand-built networks solve the task. In half ("late"), irrelevant evidence is blocked one step later than the method assumes.</p>
+<div class="verdict"><span class="pill bad">Refuted</span><span>0 of 20 late networks passed the fixed rule, but only 1 of 20 controls did.</span></div>
+<p class="caveat"><b>Caveat.</b> The rule's fit threshold ignored noise, so the verdict says little. The chart is exploratory.</p>
+<details class="more"><summary>Predictions and what the chart shows</summary><div>
+<p>H1a: at least half of late networks get a good fit (r2 at least 0.93) and still show suppression. <b>Refuted</b>, but a perfect copy of the true network scores only about 0.91 under fresh noise, so correct fits failed too.</p>
+<p>H1b: the perturbation test flags wrong circuits better than fit quality. <b>Refuted</b> (ranking score 0.03 against 0.99).</p>
+<p>Exploratory: the suppression pattern of weights appeared in 20 of 20 networks of both families. In late networks, true sensory neurons are not suppressed (ratio 1.00) yet the fitted circuit shows 0.27: a real gate, placed at the wrong stage. Repeated fits agreed at 0.985 on this wrong story. A possible warning sign is that the circuit is more suppressed than the data on its own axes (0.27 against 0.66). In a later optional "hybrid" family, 5 of 20 passed the fixed rule.</p>
+<p>The 8-unit model was deliberately given networks with relay units it cannot represent. This shows the error is possible, not how often it happens.</p></div></details></div>
+<div><div class="chart" id="cA1"></div></div></div></div>
+
+<div class="card"><div class="split flip"><div><p class="label">Experiment A2</p><h3>Does it survive mixed neurons?</h3>
+<p>A known 8-unit circuit was spread over 50 neurons, from one unit per neuron to fully random mixing.</p>
+<div class="verdict"><span class="pill neutral">Not testable</span><span>No mixing level reached the fit threshold.</span></div>
+<p class="caveat"><b>Exploratory.</b> Recovery of the true weights fell from 0.92 to 0.41 while fit quality stayed flat.</p>
+<details class="more"><summary>Predictions and detail</summary><div>
+<p>H2a: at some mixing level the fit looks confident (r2 and agreement both at least 0.93) while recovery is below 0.80. <b>Not testable</b>, for the same noise reason as A1.</p>
+<p>H2b: giving the fit the true nonlinearity raises recovery by at least 0.10. <b>Inconclusive</b>: gain 0.055 [0.022, 0.089] at 45 degrees (under 0.05 would refute).</p>
+<p>Ten networks per mixing level. Agreement between repeated fits did fall (0.999 to 0.70), so the failure is not fully silent. From 22.5 degrees up, guessing the average of the other planted circuits does as well as the fit. One run with 200 neurons at full mixing did not rescue recovery (0.49 [0.38, 0.57]).</p></div></details></div>
+<div><div class="chart" id="cA2"></div></div></div></div>
+
+<div class="card"><div class="split"><div><p class="label">Experiment B1</p><h3>What if only a few neurons are recorded?</h3>
+<p>Circuits were refitted from random subsets of ten 200-neuron networks, then compared with the full-data circuit.</p>
+<div class="verdict"><span class="pill good">Supported</span><span>At 25 neurons agreement fell from 0.985 to 0.717; fit quality did not drop.</span></div>
+<div class="verdict"><span class="pill good">Supported</span><span>The published-style error bar covered 59.5% and 50.4% of full-data weights.</span></div>
+<p class="caveat"><b>Caveat.</b> This measures drift from the full-data answer, not distance from the true circuit.</p>
+<details class="more"><summary>Predictions and detail</summary><div>
+<p>H1a: with 25 of 200 neurons, agreement falls by at least 0.10 while fit r2 falls by under 0.05. Drop 0.268 [0.217, 0.332]; r2 rose from 0.866 to 0.894; corrected p = 0.003.</p>
+<p>H1b: the published-style bar (spread of the ten best fits) covers under 70% of reference weights and a jackknife (refits with a quarter of neurons and trials left out) covers at least 15 points more. Jackknife about 97%; p = 0.025. The jackknife is conservative, not calibrated: the actual error is about 0.4 of what it implies.</p>
+<p>At 25 neurons a fit is barely closer to its own network's reference (0.73) than to another's (0.68), though the signs of the 16 key weights are right 98% of the time. Neuron counts 12 and 100 and the 100-start bars are secondary runs; the 100-start coverage was recomputed from the saved fits outside the main analysis script.</p></div></details></div>
+<div><div id="tB1"></div><div class="chart" id="cB1"></div></div></div></div>
+
+<div class="card"><div class="split flip"><div><p class="label">Experiment B2</p><h3>Can a looser embedding help?</h3>
+<p>The model assumes Q's columns are at right angles, which fails when neurons are missing. Here that was relaxed.</p>
+<div class="verdict"><span class="pill good">Supported</span><span>Gain 0.089 [0.032, 0.146] in agreement at 25 neurons, with caveats.</span></div>
+<p class="caveat"><b>Caveat.</b> The planned baseline was not the strongest one, and the mechanism check gave slope 0.38, not 1.</p>
+<details class="more"><summary>Predictions and detail</summary><div>
+<p>H2: at 25 neurons the relaxed model with penalty beats the baseline (published embedding, rescaled afterwards) by at least 0.05 and loses at most 0.02 with all neurons. Loss 0.008 [-0.025, 0.032]; p = 0.025.</p>
+<p>The rescaling made the baseline worse (0.671 with it, 0.800 without). Without rescaling on either side the relaxed model still leads, 0.892 against 0.800. Against B1's fits with published settings (0.728) the relaxed model's 0.760 is only about 0.03 higher; that comparison was not planned. Measured bias slope 0.38 [0.33, 0.46].</p></div></details></div>
+<div><div id="tB2"></div><div class="chart" id="cB2"></div></div></div></div>
+</div></section>
+
+<section id="limits" class="dark"><div class="wrap narrow"><h2>What this does not show.</h2>
+<ul>
+<li>Anything about brains directly: every result is from simulated networks.</li>
+<li>Anything about networks that fail the task.</li>
+<li>That fitted weights are the true weights: several circuits explain the same activity.</li>
+<li>That experiment A's patterns are confirmed.</li>
+<li>That any published result is wrong.</li>
+</ul></div></section>
+
+<footer><div class="wrap">
+<p>Langdon C, Genkin M, Engel TA (2023). A unifying perspective on neural manifolds and circuits for cognition. <i>Nature Reviews Neuroscience</i> 24:363-377. <a href="https://doi.org/10.1038/s41583-023-00693-x">doi:10.1038/s41583-023-00693-x</a></p>
+<p>Code released under the MIT licence. <a href="https://github.com/MazharulNibir1/latent-circuits">github.com/MazharulNibir1/latent-circuits</a></p>
+</div></footer>
+
+<script>/* Small dependency-free kit: Kit.bars, Kit.forest, Kit.lines (charts), Kit.arch (architecture diagram), Kit.strip (verdict dots), Kit.scene (3D canvas), Kit.tabs. */
+const Kit = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const h = (tag, cls, parent, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const color = i => `var(--s${(i % 8) + 1})`;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const fmtN = (v, d) => (v == null || !isFinite(v)) ? '–' : Number(v).toFixed(d == null ? 2 : d);
+  let tip;
+  const showTip = (ev, html) => {
+    if (!tip) { tip = h('div', 'ktip', document.body); }
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const r = tip.getBoundingClientRect();
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + r.width > innerWidth - 6) x = ev.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 6) y = ev.clientY - r.height - 14;
+    tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+  };
+  const hideTip = () => { if (tip) tip.style.opacity = 0; };
+  const niceTicks = (lo, hi, n) => {
+    const span = hi - lo || 1, raw = span / (n || 5), p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+    const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(10));
+    return out;
+  };
+  const tickFmt = ticks => { const st = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1; const d = st >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(st))); return v => v.toFixed(d); };
+  const frame = (root, cfg) => {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    root.innerHTML = '';
+    const fig = h('figure', 'kit', root);
+    if (cfg.title) h('div', 'kt', fig, cfg.title);
+    if (cfg.subtitle) h('div', 'ks', fig, cfg.subtitle);
+    const legend = h('div', 'kl', fig);
+    const svg = el('svg', { role: 'img', 'aria-label': cfg.title || 'chart' }, fig);
+    const foot = h('div', 'kfoot', fig);
+    h('small', '', foot, cfg.note || '');
+    const btn = h('button', '', foot, 'Show table');
+    btn.type = 'button';
+    const tbl = h('div', 'ktable scroll', fig);
+    btn.onclick = () => { fig.classList.toggle('showtable'); btn.textContent = fig.classList.contains('showtable') ? 'Hide table' : 'Show table'; };
+    return { fig, legend, svg, tbl };
+  };
+  const width = f => Math.max(300, Math.round(f.svg.getBoundingClientRect().width) || 760);
+  const live = new Map();
+  const reg = (root, fn, cfg) => { const r = typeof root === 'string' ? document.querySelector(root) : root; live.set(r, [fn, cfg, r.clientWidth]); };
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => live.forEach((v, r) => { if (r.isConnected && r.clientWidth !== v[2]) { const open = r.querySelector('figure.showtable'); v[0](r, v[1]); if (open) r.querySelector('.kfoot button').click(); } }), 150); });
+  const mkLegend = (legend, names, idx) => {
+    legend.innerHTML = '';
+    if (names.length < 2) return;
+    names.forEach((n, i) => { const s = h('span', '', legend); const sw = h('i', '', s); sw.style.background = color(idx && idx[i] != null ? idx[i] : i); s.appendChild(document.createTextNode(n)); });
+  };
+  const mkTable = (tbl, head, rows) => {
+    tbl.innerHTML = '<table class="t"><thead><tr>' + head.map((c, i) => `<th class="${i ? 'n' : ''}">${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map((c, i) => `<td class="${i ? 'n' : ''}">${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  };
+  const axes = (svg, W, H, m, x0, x1, y0, y1, cfg, opts) => {
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const yt = niceTicks(y0, y1, 5), yf = tickFmt(yt);
+    yt.forEach(t => { el('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: 'var(--grid)' }, svg); el('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, svg).textContent = yf(t) + (cfg.unit || ''); });
+    if (cfg.yLabel) { const t = el('text', { x: 12, y: (H - m.b + m.t) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(H - m.b + m.t) / 2})` }, svg); t.textContent = cfg.yLabel; }
+    if (cfg.xLabel) el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = cfg.xLabel;
+    if (y0 < 0 && y1 > 0) el('line', { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: 'var(--ink2)' }, svg);
+    (cfg.ref || []).forEach(r => { if (r.y == null) return; el('line', { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y), stroke: 'var(--ink2)', 'stroke-dasharray': '4 4' }, svg); if (r.label) el('text', { x: W - m.r, y: Y(r.y) - 5, 'text-anchor': 'end' }, svg).textContent = r.label; });
+    return { X, Y };
+  };
+
+  /* bars: {title, subtitle, note, yLabel, unit, digits, cats:[str], series:[{name, values:[], lo:[], hi:[], notes:[]}], yMin, yMax, ref:[{y,label}]} */
+  function bars(root, cfg) {
+    const f = frame(root, cfg), W = width(f), H = cfg.height || (W < 500 ? 280 : 340), m = { l: 58, r: 14, t: 14, b: cfg.xLabel ? 62 : 44 };
+    reg(root, bars, cfg);
+    f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const all = []; cfg.series.forEach(s => { s.values.forEach((v, i) => { if (v != null) all.push(v); if (s.lo && s.lo[i] != null) all.push(s.lo[i]); if (s.hi && s.hi[i] != null) all.push(s.hi[i]); }); });
+    (cfg.ref || []).forEach(r => all.push(r.y));
+    let y0 = cfg.yMin != null ? cfg.yMin : Math.min(0, ...all), y1 = cfg.yMax != null ? cfg.yMax : Math.max(0, ...all);
+    if (cfg.yMax == null) y1 += (y1 - y0) * 0.06; if (cfg.yMin == null && y0 < 0) y0 -= (y1 - y0) * 0.06;
+    const { Y } = axes(f.svg, W, H, m, 0, 1, y0, y1, cfg);
+    const nC = cfg.cats.length, nS = cfg.series.length, gw = (W - m.l - m.r) / nC, bw = Math.min(46, gw * 0.78 / nS), d = cfg.digits;
+    const base = Y(Math.max(y0, Math.min(0, y1)));
+    cfg.cats.forEach((c, ci) => {
+      const cx = m.l + gw * (ci + .5);
+      const words = String(c).split('\n');
+      words.forEach((w, k) => { const t = el('text', { x: cx, y: H - m.b + 16 + k * 14, 'text-anchor': 'middle', class: 'lab' }, f.svg); t.textContent = w; });
+      cfg.series.forEach((s, si) => {
+        const v = s.values[ci]; if (v == null) return;
+        const x = cx - (nS * bw) / 2 + si * bw + 1, yv = Y(v), top = Math.min(yv, base), hgt = Math.max(1, Math.abs(yv - base));
+        const g = el('g', {}, f.svg);
+        el('rect', { x, y: top, width: bw - 2, height: hgt, rx: Math.min(4, hgt / 2), fill: color(si) }, g);
+        const lo = s.lo && s.lo[ci], hi = s.hi && s.hi[ci];
+        if (lo != null && hi != null) { const mx = x + (bw - 2) / 2; el('line', { x1: mx, x2: mx, y1: Y(lo), y2: Y(hi), stroke: 'var(--ink)', 'stroke-width': 1.5 }, g); [lo, hi].forEach(q => el('line', { x1: mx - 4, x2: mx + 4, y1: Y(q), y2: Y(q), stroke: 'var(--ink)', 'stroke-width': 1.5 }, g)); }
+        const hit = el('rect', { x: x - 1, y: m.t, width: bw, height: H - m.t - m.b, fill: 'transparent' }, g);
+        const html = `<b>${esc(String(c).replace('\n', ' '))}</b>${nS > 1 ? '<br>' + esc(s.name) : ''}<br>${fmtN(v, d)}${cfg.unit || ''}` + (lo != null && hi != null ? ` [${fmtN(lo, d)}, ${fmtN(hi, d)}]` : '') + (s.notes && s.notes[ci] ? '<br>' + esc(s.notes[ci]) : '');
+        hit.addEventListener('mousemove', ev => { g.style.opacity = .8; showTip(ev, html); });
+        hit.addEventListener('mouseleave', () => { g.style.opacity = 1; hideTip(); });
+      });
+    });
+    mkLegend(f.legend, cfg.series.map(s => s.name));
+    mkTable(f.tbl, [cfg.catLabel || ''].concat(cfg.series.map(s => s.name)), cfg.cats.map((c, ci) => [String(c).replace('\n', ' ')].concat(cfg.series.map(s => { const v = s.values[ci]; if (v == null) return '–'; const lo = s.lo && s.lo[ci], hi = s.hi && s.hi[ci]; return fmtN(v, d) + (lo != null && hi != null ? ` [${fmtN(lo, d)}, ${fmtN(hi, d)}]` : ''); }))));
+    return { update: c => bars(root, c) };
+  }
+
+  /* forest: {title, subtitle, note, xLabel, digits, zero:0, xMin, xMax, rows:[{label, est, lo, hi, group(0..), note}], groups:[names]} */
+  function forest(root, cfg) {
+    const f = frame(root, cfg), rows = cfg.rows, W = width(f), rh = 34, m = { l: Math.min(cfg.labelWidth || 250, W * 0.44), r: W < 500 ? 54 : 90, t: 10, b: 44 }, H = m.t + m.b + rows.length * rh, d = cfg.digits;
+    f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    reg(root, forest, cfg);
+    const all = [cfg.zero == null ? 0 : cfg.zero]; rows.forEach(r => { [r.est, r.lo, r.hi].forEach(v => { if (v != null) all.push(v); }); });
+    let x0 = cfg.xMin != null ? cfg.xMin : Math.min(...all), x1 = cfg.xMax != null ? cfg.xMax : Math.max(...all); const pad = (x1 - x0) * 0.06 || 1;
+    if (cfg.xMin == null) x0 -= pad; if (cfg.xMax == null) x1 += pad;
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+    const xt = niceTicks(x0, x1, W < 500 ? 3 : 6), xf = tickFmt(xt);
+    xt.forEach(t => { el('line', { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: 'var(--grid)' }, f.svg); el('text', { x: X(t), y: H - m.b + 16, 'text-anchor': 'middle' }, f.svg).textContent = xf(t); });
+    const z = cfg.zero == null ? 0 : cfg.zero;
+    if (z >= x0 && z <= x1) el('line', { x1: X(z), x2: X(z), y1: m.t, y2: H - m.b, stroke: 'var(--ink2)', 'stroke-dasharray': '4 4' }, f.svg);
+    if (cfg.xLabel) el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, f.svg).textContent = cfg.xLabel;
+    rows.forEach((r, i) => {
+      const y = m.t + rh * (i + .5), g = el('g', {}, f.svg), c = color(r.group || 0);
+      { const t = el('text', { x: m.l - 12, y: y + 4, 'text-anchor': 'end', class: 'lab' }, g), mx = Math.floor((m.l - 14) / 6.6); t.textContent = r.label.length > mx ? r.label.slice(0, mx - 1) + '…' : r.label; }
+      if (r.est == null) { el('text', { x: m.l + 6, y: y + 4 }, g).textContent = r.note || 'not available'; return; }
+      if (r.lo != null && r.hi != null) el('line', { x1: X(Math.max(x0, r.lo)), x2: X(Math.min(x1, r.hi)), y1: y, y2: y, stroke: c, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, g);
+      el('circle', { cx: X(r.est), cy: y, r: 6, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, g);
+      el('text', { x: W - m.r + 10, y: y + 4, class: 'lab' }, g).textContent = fmtN(r.est, d);
+      const hit = el('rect', { x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent' }, g);
+      const html = `<b>${esc(r.label)}</b><br>${fmtN(r.est, d)}` + (r.lo != null ? ` [${fmtN(r.lo, d)}, ${fmtN(r.hi, d)}]` : '') + (r.note ? '<br>' + esc(r.note) : '');
+      hit.addEventListener('mousemove', ev => showTip(ev, html)); hit.addEventListener('mouseleave', hideTip);
+    });
+    mkLegend(f.legend, cfg.groups || []);
+    mkTable(f.tbl, ['', 'Estimate', 'Low', 'High', 'Note'], rows.map(r => [r.label, fmtN(r.est, d), fmtN(r.lo, d), fmtN(r.hi, d), r.note || '']));
+    return { update: c => forest(root, c) };
+  }
+
+  /* lines: {title, subtitle, note, xLabel, yLabel, unit, digits, xLog, xTicks:[...], xMin,xMax,yMin,yMax, markers:true, noTable, ref:[{y,label}], vref:[{x,label}],
+     series:[{name, x:[], y:[], lo:[], hi:[], dash:false}]} */
+  function lines(root, cfg) {
+    const f = frame(root, cfg), W = width(f), H = cfg.height || (W < 500 ? 280 : 340), m = { l: 58, r: 18, t: 14, b: 52 }, d = cfg.digits;
+    reg(root, lines, cfg);
+    f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const tx = v => cfg.xLog ? Math.log10(v) : v;
+    const xs = [], ys = []; cfg.series.forEach(s => { s.x.forEach((v, i) => { xs.push(tx(v)); if (s.y[i] != null) ys.push(s.y[i]); if (s.lo && s.lo[i] != null) ys.push(s.lo[i]); if (s.hi && s.hi[i] != null) ys.push(s.hi[i]); }); });
+    (cfg.ref || []).forEach(r => ys.push(r.y));
+    let x0 = cfg.xMin != null ? tx(cfg.xMin) : Math.min(...xs), x1 = cfg.xMax != null ? tx(cfg.xMax) : Math.max(...xs);
+    if (x0 === x1) x1 = x0 + 1;
+    let y0 = cfg.yMin != null ? cfg.yMin : Math.min(...ys), y1 = cfg.yMax != null ? cfg.yMax : Math.max(...ys); const pad = (y1 - y0) * 0.07 || 1;
+    if (cfg.yMin == null) y0 -= pad; if (cfg.yMax == null) y1 += pad;
+    const { X: Xr, Y } = axes(f.svg, W, H, m, x0, x1, y0, y1, cfg), X = v => Xr(tx(v));
+    const ticks = cfg.xTicks || (cfg.xLog ? [...new Set(cfg.series[0].x)] : niceTicks(x0, x1, W < 500 ? 4 : 7)), xf = cfg.xTicks || cfg.xLog ? (v => String(v)) : tickFmt(ticks);
+    ticks.forEach(t => { el('line', { x1: X(t), x2: X(t), y1: H - m.b, y2: H - m.b + 5, stroke: 'var(--ink2)' }, f.svg); el('text', { x: X(t), y: H - m.b + 19, 'text-anchor': 'middle' }, f.svg).textContent = xf(t); });
+    (cfg.vref || []).forEach(r => { el('line', { x1: X(r.x), x2: X(r.x), y1: m.t, y2: H - m.b, stroke: 'var(--ink2)', 'stroke-dasharray': '4 4' }, f.svg); if (r.label) el('text', { x: X(r.x) + 5, y: m.t + 11 }, f.svg).textContent = r.label; });
+    const markers = cfg.markers !== false;
+    cfg.series.forEach((s, si) => {
+      const c = color(s.colorIndex != null ? s.colorIndex : si), pts = s.x.map((x, i) => [x, s.y[i], i]).filter(p => p[1] != null && isFinite(p[1]));
+      if (s.lo && s.hi) { const up = pts.map(p => `${X(p[0])},${Y(s.hi[p[2]])}`), dn = pts.slice().reverse().map(p => `${X(p[0])},${Y(s.lo[p[2]])}`); el('polygon', { points: up.concat(dn).join(' '), fill: c, opacity: .15 }, f.svg); }
+      el('polyline', { points: pts.map(p => `${X(p[0])},${Y(Math.max(y0, Math.min(y1, p[1])))}`).join(' '), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash ? '6 4' : '' }, f.svg);
+      if (markers) pts.forEach(p => el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, f.svg));
+    });
+    /* crosshair */
+    const cross = el('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink2)', opacity: 0 }, f.svg);
+    const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, f.svg);
+    const allX = [...new Set(cfg.series.flatMap(s => s.x))].sort((a, b) => a - b);
+    hit.addEventListener('mousemove', ev => {
+      const r = f.svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+      let best = allX[0], bd = 1e18; allX.forEach(x => { const dd = Math.abs(X(x) - px); if (dd < bd) { bd = dd; best = x; } });
+      cross.setAttribute('x1', X(best)); cross.setAttribute('x2', X(best)); cross.setAttribute('opacity', .6);
+      let html = `<b>${esc(cfg.xLabel || 'x')}: ${cfg.xDigits != null ? fmtN(best, cfg.xDigits) : best}</b>`;
+      cfg.series.forEach((s, si) => { let i = -1, dm = 1e18; s.x.forEach((x, k) => { const dd = Math.abs(x - best); if (dd < dm) { dm = dd; i = k; } }); if (i < 0 || s.y[i] == null || dm > 1e-9 * (1 + Math.abs(best)) && markers) return; html += `<br><span style="color:${color(s.colorIndex != null ? s.colorIndex : si)}">&#9679;</span> ${esc(s.name)}: ${fmtN(s.y[i], d)}${cfg.unit || ''}` + (s.lo && s.lo[i] != null ? ` [${fmtN(s.lo[i], d)}, ${fmtN(s.hi[i], d)}]` : ''); });
+      showTip(ev, html);
+    });
+    hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+    mkLegend(f.legend, cfg.series.map(s => s.name), cfg.series.map(s => s.colorIndex));
+    if (cfg.noTable) { f.fig.querySelector('.kfoot button').style.display = 'none'; }
+    else mkTable(f.tbl, [cfg.xLabel || 'x'].concat(cfg.series.map(s => s.name)), allX.map(x => [String(x)].concat(cfg.series.map(s => { const i = s.x.indexOf(x); if (i < 0 || s.y[i] == null) return '–'; return fmtN(s.y[i], d) + (s.lo && s.lo[i] != null ? ` [${fmtN(s.lo[i], d)}, ${fmtN(s.hi[i], d)}]` : ''); }))));
+    return { update: c => lines(root, c) };
+  }
+
+  /* tabs: Kit.tabs(containerEl, ['A','B'], i => {...}) */
+  function tabs(root, names, onPick, start) {
+    root = typeof root === 'string' ? document.querySelector(root) : root; root.classList.add('tabs'); root.innerHTML = '';
+    const bs = names.map((n, i) => { const b = h('button', '', root, n); b.type = 'button'; b.onclick = () => pick(i); return b; });
+    const pick = i => { bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); onPick(i); };
+    pick(start || 0);
+  }
+  /* arch: interactive architecture diagram.
+     {width,height,start,order:[ids],legend:true,
+      nodes:[{id,x,y,w,h,label,sub,role,title,desc,here,group:true|false,shape:'circle',r}],   x,y = centre
+      edges:[{from,to,kind:'flow'|'excite'|'inhibit',label,bend:px}]} */
+  function arch(root, cfg) {
+    root = typeof root === 'string' ? document.querySelector(root) : root; root.classList.add('arch'); root.innerHTML = '';
+    const left = h('div', '', root), svg = el('svg', { viewBox: `0 0 ${cfg.width || 720} ${cfg.height || 420}`, role: 'group', 'aria-label': cfg.title || 'Architecture diagram' }, left);
+    const panel = h('div', 'panel', root), byId = {}; cfg.nodes.forEach(n => byId[n.id] = n);
+    const order = cfg.order || cfg.nodes.filter(n => n.desc).map(n => n.id);
+    const edge = (n, tx, ty) => { const dx = tx - n.x, dy = ty - n.y, L = Math.hypot(dx, dy) || 1; if (n.shape === 'circle') return [n.x + dx / L * n.r, n.y + dy / L * n.r]; const t = Math.min(dx ? (n.w / 2) / Math.abs(dx) : 1e9, dy ? (n.h / 2) / Math.abs(dy) : 1e9); return [n.x + dx * t, n.y + dy * t]; };
+    const gG = el('g', {}, svg), gE = el('g', {}, svg), gN = el('g', {}, svg), eEls = [], nEls = {};
+    (cfg.edges || []).forEach(e => {
+      const a = byId[e.from], b = byId[e.to], k = e.kind || 'flow'; let d, tip, ang;
+      if (a === b) { const r = 20, top = a.shape === 'circle' ? a.y - a.r : a.y - a.h / 2, x0 = a.x - 12, x1 = a.x + 12; d = `M${x0},${top} C${x0 - r},${top - 2.4 * r} ${x1 + r},${top - 2.4 * r} ${x1},${top - 3}`; tip = [x1, top - 3]; ang = Math.atan2(2.4 * r, -r); }
+      else { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, bend = e.bend || 0, cx = mx - dy / L * bend, cy = my + dx / L * bend; const p0 = edge(a, cx, cy), p1 = edge(b, cx, cy), gap = 5, l1 = Math.hypot(cx - p1[0], cy - p1[1]) || 1; tip = [p1[0] + (cx - p1[0]) / l1 * gap, p1[1] + (cy - p1[1]) / l1 * gap]; d = `M${p0[0]},${p0[1]} Q${cx},${cy} ${tip[0]},${tip[1]}`; ang = Math.atan2(tip[1] - cy, tip[0] - cx); if (e.label) el('text', { x: cx, y: cy - 7, 'text-anchor': 'middle', class: 'elabel' }, gE).textContent = e.label; }
+      const p = el('path', { d, class: 'edge ' + k }, gE); let hd;
+      if (k === 'inhibit') hd = el('circle', { cx: tip[0], cy: tip[1], r: 5, class: 'ehead ' + k }, gE);
+      else { const s = 9, c = Math.cos(ang), sn = Math.sin(ang); hd = el('polygon', { points: `${tip[0] + c * 3},${tip[1] + sn * 3} ${tip[0] - c * s - sn * s * .55},${tip[1] - sn * s + c * s * .55} ${tip[0] - c * s + sn * s * .55},${tip[1] - sn * s - c * s * .55}`, class: 'ehead ' + k }, gE); }
+      eEls.push([e, p, hd]);
+    });
+    cfg.nodes.forEach(n => {
+      const g = el('g', { class: 'node' + (n.group ? ' grp' : ''), tabindex: n.desc ? 0 : -1, role: 'button', 'aria-label': n.title || n.label }, n.group ? gG : gN);
+      if (n.shape === 'circle') el('circle', { cx: n.x, cy: n.y, r: n.r }, g); else el('rect', { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: n.group ? 22 : 14 }, g);
+      const ly = n.group ? n.y - n.h / 2 + 24 : (n.sub ? n.y - 3 : n.y + 5);
+      if (n.label) el('text', { x: n.x, y: ly, 'text-anchor': 'middle' }, g).textContent = n.label;
+      if (n.sub) el('text', { x: n.x, y: ly + 17, 'text-anchor': 'middle', class: 'sub' }, g).textContent = n.sub;
+      nEls[n.id] = g; if (!n.desc) { g.style.cursor = 'default'; return; }
+      g.addEventListener('click', () => pick(n.id)); g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n.id); } });
+    });
+    if (cfg.legend !== false) { const kinds = [...new Set((cfg.edges || []).map(e => e.kind || 'flow'))], names = Object.assign({ flow: 'signal flow', excite: 'excites', inhibit: 'inhibits' }, cfg.kindNames || {}), cols = { flow: 'var(--ink2)', excite: 'var(--s1)', inhibit: 'var(--s8)' }; if (kinds.length > 1) { const lg = h('div', 'legend', left); kinds.forEach(k => { const s = h('span', '', lg); const i = h('i', '', s); i.style.borderColor = cols[k]; s.appendChild(document.createTextNode(names[k])); }); } }
+    function pick(id) {
+      const n = byId[id], idx = order.indexOf(id); root.classList.add('focus');
+      for (const k in nEls) nEls[k].classList.toggle('on', k === id);
+      eEls.forEach(([e, p, hd]) => { const on = e.from === id || e.to === id; p.classList.toggle('on', on); hd.classList.toggle('on', on); });
+      panel.innerHTML = '';
+      if (n.role) h('div', 'role', panel, n.role);
+      h('h3', '', panel, n.title || n.label); h('p', '', panel, n.desc); if (n.here) h('p', 'here', panel, n.here);
+      const st = h('div', 'step', panel), pv = h('button', 'prev', st), nx = h('button', 'next', st); pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'Previous part'); nx.setAttribute('aria-label', 'Next part');
+      h('span', '', st, `${idx + 1} of ${order.length}. Select any part.`);
+      pv.onclick = () => pick(order[(idx - 1 + order.length) % order.length]); nx.onclick = () => pick(order[(idx + 1) % order.length]);
+    }
+    pick(cfg.start || order[0]);
+    return { pick };
+  }
+
+  /* strip: one dot per check. {items:[{verdict:'good'|'warn'|'bad'|'neutral', id, what, got}], labels:{good,warn,bad,neutral}, start} */
+  function strip(root, cfg) {
+    root = typeof root === 'string' ? document.querySelector(root) : root; root.classList.add('strip'); root.innerHTML = '';
+    const labels = Object.assign({ good: 'Reproduced', warn: 'Partly', bad: 'Not reproduced', neutral: 'Not testable' }, cfg.labels || {});
+    const dots = h('div', 'dots', root), key = h('div', 'key', root), say = h('div', 'say', root); say.setAttribute('aria-live', 'polite');
+    const bs = cfg.items.map((it, i) => { const b = h('button', it.verdict, dots); b.type = 'button'; b.setAttribute('aria-label', `${it.id ? it.id + ': ' : ''}${it.what}. ${labels[it.verdict]}`); const go = () => pick(i); b.onclick = go; b.onmouseenter = go; b.onfocus = go; return b; });
+    ['good', 'warn', 'bad', 'neutral'].forEach(v => { const n = cfg.items.filter(it => it.verdict === v).length; if (!n) return; const s = h('span', '', key), i = h('i', '', s); i.style.background = `var(--${v}dot)`; s.appendChild(document.createTextNode(`${labels[v]} ${n}`)); });
+    function pick(i) { const it = cfg.items[i]; bs.forEach((b, k) => b.classList.toggle('on', k === i)); say.innerHTML = `<span class="pill ${it.verdict}">${esc(labels[it.verdict])}</span><div class="what" style="margin-top:10px">${esc((it.id ? it.id + '. ' : '') + it.what)}</div>` + (it.got ? `<div class="got">${esc(it.got)}</div>` : ''); }
+    pick(cfg.start != null ? cfg.start : Math.max(0, cfg.items.findIndex(it => it.verdict !== 'good')));
+    return { pick };
+  }
+
+  /* scene: rotating 3D canvas. Kit.scene(canvas,{draw(g,t), yaw, pitch, spin(rad/s), dist, scale, cx, cy})
+     g = {ctx,w,h,t, P(x,y,z)->[sx,sy,depth,f], path(pts3,{stroke,width,alpha,close,fill}), dot(p3,r,fill,alpha)}; y is up; depth>0 is nearer. */
+  function scene(cv, cfg) {
+    cv = typeof cv === 'string' ? document.querySelector(cv) : cv; const ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let yaw = cfg.yaw != null ? cfg.yaw : .6, pitch = cfg.pitch != null ? cfg.pitch : .35, w = 0, h2 = 0, vis = true, drag = null, last = 0, t = 0, raf = 0, idle = 0;
+    const dist = cfg.dist || 5, spin = still ? 0 : (cfg.spin != null ? cfg.spin : .12);
+    const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h2 = r.height; cv.width = Math.round(w * d); cv.height = Math.round(h2 * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const g = { ctx, get w() { return w; }, get h() { return h2; }, t: 0,
+      P(x, y, z) { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = dist / (dist - z2), S = Math.min(w, h2) * (cfg.scale || .34); return [w * (cfg.cx != null ? cfg.cx : .5) + x1 * f * S, h2 * (cfg.cy != null ? cfg.cy : .6) - y1 * f * S, z2, f]; },
+      path(pts, o) { o = o || {}; ctx.beginPath(); pts.forEach((p, i) => { const q = g.P(p[0], p[1], p[2]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); if (o.close) ctx.closePath(); ctx.globalAlpha = o.alpha != null ? o.alpha : 1; if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); } if (o.stroke !== null) { ctx.strokeStyle = o.stroke || '#fff'; ctx.lineWidth = o.width || 1.5; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke(); } ctx.globalAlpha = 1; },
+      dot(p, r, fill, alpha) { const q = g.P(p[0], p[1], p[2]); ctx.globalAlpha = alpha != null ? alpha : 1; ctx.fillStyle = fill || '#fff'; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(.3, r * q[3]), 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; return q; } };
+    const frame = ts => { raf = 0; const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts; if (!drag) { idle += dt; if (idle > 1.2) yaw += spin * dt; } if (!still) t += dt; g.t = t; ctx.clearRect(0, 0, w, h2); cfg.draw(g, t); if (vis && (!still || drag)) raf = requestAnimationFrame(frame); };
+    const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+    new ResizeObserver(() => { size(); kick(); }).observe(cv);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }).observe(cv);
+    cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; idle = 0; cv.setPointerCapture(e.pointerId); kick(); });
+    cv.addEventListener('pointermove', e => { if (!drag) return; yaw = drag[2] + (e.clientX - drag[0]) * .008; if (e.pointerType !== 'touch') pitch = Math.max(-1.2, Math.min(1.2, drag[3] + (e.clientY - drag[1]) * .006)); kick(); });
+    const up = () => { drag = null; idle = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    size(); kick();
+    return { get yaw() { return yaw; }, redraw: kick };
+  }
+  return { bars, forest, lines, tabs, arch, strip, scene };
+})();
+</script>
+<script>
+const D={"rep":{"conj_r_mean":0.8808,"conj_r_sd":0.0399,"control_random_subspace_mean":-0.0017,"control_neuron_permutation_mean":0.1631,"control_label_permutation_mean":0.1264,"control_random_subspace_p95":0.2137,"control_neuron_permutation_p95":0.3806,"control_label_permutation_p95":0.3514,"ctx_rnn_effect_median":0.2417,"ctx_random_control_p95":0.05,"ctx_within_subspace_control_p95":0.4806,"sens_rnn_effect_median":-0.2875,"sens_random_control_p05":-0.0694,"sens_within_subspace_control_p05":-0.4333,"suppression_latent_median":0.1764,"suppression_decoder_median":0.8476,"stim_latent_median":0.4125,"stim_decoder_median":0.1389,"ctx_latent_effect_median":0.4722,"sens_latent_effect_median":-0.1111},"A1":{"early":{"ratio_true":[0.0161,0.0145,0.0184],"ratio_circuit":[0.013,0.0117,0.0156],"ratio_proj":[0.0117,0.0097,0.0127],"ratio_decoder":[0.0386,0.0346,0.0419],"r2":[0.9208,0.9177,0.9241],"agree":[0.9987,0.9983,0.9992],"pass":1,"motif":20.0,"pred":0.4392,"actual":0.0736,"ceil":0.9065},"late":{"ratio_true":[1.0039,0.9974,1.0064],"ratio_circuit":[0.265,0.2509,0.2767],"ratio_proj":[0.6586,0.6491,0.6708],"ratio_decoder":[1.0529,1.0506,1.0541],"r2":[0.8787,0.8738,0.882],"agree":[0.9849,0.9666,0.9937],"pass":0,"motif":20.0,"pred":0.3545,"actual":0.4965,"ceil":0.9075},"hybrid":{"ratio_true":[0.0526,0.041,0.089],"ratio_circuit":[0.0162,0.0147,0.021],"ratio_proj":[0.0323,0.0259,0.0532],"ratio_decoder":[0.162,0.1135,0.2842],"r2":[0.9267,0.9225,0.9299],"agree":[0.9993,0.999,0.9994],"pass":5,"motif":20.0},"H1b":{"auc_perturbation":0.03,"auc_misfit":0.99,"difference":-0.96,"ci":[-1.0,-0.8875],"verdict":"refuted","note":"only meaningful if H1a is not refuted"},"H1a":"refuted"},"A2":{"recovery":[[0.9155,0.8879,0.9284],[0.883,0.8693,0.9002],[0.8006,0.7588,0.8179],[0.5586,0.4736,0.642],[0.4146,0.3404,0.5476]],"recovery_average_circuit":[[0.8205,0.7715,0.8551],[0.8939,0.8249,0.9134],[0.8851,0.8481,0.9073],[0.8064,0.7561,0.8305],[0.7976,0.7651,0.851]],"agree":[[0.9991,0.9981,0.9995],[0.9963,0.9688,0.9995],[0.9719,0.9453,0.9952],[0.83,0.7465,0.913],[0.6987,0.5811,0.7646]],"r2":[[0.8956,0.8915,0.9066],[0.8866,0.8839,0.89],[0.8842,0.8804,0.8921],[0.8741,0.8629,0.8839],[0.886,0.8742,0.8983]],"acc":[[0.9792,0.9764,0.984],[0.9722,0.9681,0.9792],[0.9646,0.9569,0.9709],[0.9361,0.9264,0.95],[0.9208,0.9139,0.9313]],"ceil":[0.8713,0.8798,0.8945,0.9037,0.8954],"signs":[0.9688,0.9375,0.8438,0.7656,0.7344],"H2b":[0.0553,0.0223,0.0893],"H2a":"untestable (no high-confidence angle)","H2bv":"inconclusive","N200":{"recovery":[0.4926,0.3778,0.565],"r2":[0.7818,0.7768,0.8121],"agree":[0.5525,0.4426,0.6202]},"armB":{"22.5":{"recovery":[0.832,0.6592,0.879],"acc":[0.7771,0.6556,0.8882]},"45":{"recovery":[0.3,0.2013,0.5485],"acc":[0.5028,0.5,0.6319]},"67.5":{"recovery":[0.0183,-0.0442,0.1983],"acc":[0.5014,0.5,0.5111]},"90":{"recovery":[0.0111,-0.1322,0.1827],"acc":[0.5,0.5,0.5181]}}},"B1":{"real":{"agree":[[0.5875,0.4891,0.6778],[0.7279,0.6755,0.7845],[0.8807,0.8362,0.9209],[0.9449,0.9257,0.9636],[0.9834,0.9688,0.997]],"agree_others":[[0.5345,0.4482,0.6179],[0.6762,0.6169,0.736],[0.7809,0.7551,0.8045],[0.8279,0.8059,0.85],[0.8623,0.8433,0.8794]],"r2_clean":[[0.8718,0.852,0.8889],[0.8862,0.8773,0.8947],[0.8916,0.8858,0.8973],[0.8861,0.8827,0.89],[0.8644,0.8607,0.8678]],"matched_own":[[0.25,0.0488,0.55],[0.35,0.15,0.55],[0.55,0.3,0.8],[0.8,0.6,1.0],[0.9,0.7,1.0]],"key_signs":[[0.95,0.9125,0.9812],[0.9812,0.9625,1.0],[0.9938,0.9812,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0]]},"clean":{"agree":[[0.4745,0.3449,0.5909],[0.7171,0.6534,0.7712],[0.8798,0.8263,0.9255],[0.9379,0.9102,0.9617],[0.9854,0.9693,0.9991]],"r2":[[0.8812,0.863,0.897],[0.8936,0.8863,0.9008],[0.8964,0.8909,0.9016],[0.8902,0.8869,0.8938],[0.8661,0.8625,0.8698]]},"H1a":{"agreement_drop":[0.2684,0.2165,0.3322],"r2_drop":[-0.0276,-0.0346,-0.0204]},"H1b":{"M25":{"cover_seed":[0.5953,0.5179,0.6734],"cover_jack":[0.9766,0.9672,0.9859],"width_seed":[0.3756,0.2492,0.5227],"width_jack":[1.3687,1.1487,1.5967],"ratio_seed":[1.9014,0.9683,3.4138],"ratio_jack":[0.3836,0.3066,0.4611]},"M50":{"cover_seed":[0.5039,0.3906,0.5984],"cover_jack":[0.9711,0.9461,0.9891],"width_seed":[0.2039,0.1491,0.2505],"width_jack":[0.8917,0.7538,1.022],"ratio_seed":[4.3844,2.2562,6.8062],"ratio_jack":[0.4545,0.3858,0.5465]}},"s100":{"M25":[0.4273,0.3594,0.4953],"M50":[0.3703,0.2812,0.4664]},"noise50":{"M50_reps1_noise1.0":0.8767,"M50_reps5_noise1.0":0.8807,"M50_reps25_noise1.0":0.8932,"M50_reps5_noise0.5":0.8831,"M50_reps5_noise2.0":0.9047},"ref_seed_agree":[0.9715,0.9504,0.9895],"shuffled":[0.3339,0.3035,0.3643]},"B2":{"P":[[0.5249,0.4201,0.6185],[0.6714,0.6081,0.7332],[0.8485,0.8024,0.8947],[0.912,0.8755,0.9452],[0.9778,0.9429,0.9973]],"R0":[[0.6628,0.6168,0.7163],[0.7552,0.6865,0.8174],[0.9092,0.8863,0.9309],[0.8982,0.875,0.9226],[0.9171,0.8843,0.947]],"R":[[0.6896,0.6171,0.7535],[0.7601,0.7101,0.8061],[0.9179,0.8941,0.9391],[0.915,0.8816,0.9443],[0.9695,0.9554,0.9814]],"raw25":{"P":0.7999,"R":0.8921},"H2":{"gain_M25":[0.0888,0.0322,0.1465],"loss_all_neurons":[0.0083,-0.0248,0.032],"rescaling_alone_M25":[-0.1285,-0.1805,-0.0787],"free_vs_penalty_M25":[0.005,-0.0404,0.062],"bias_slope_P":[0.3842,0.3319,0.4554]},"covR":{"cover_seed":0.6922,"cover_jack":0.9781}},"B":{"p_holm":{"H1a":0.0029,"H1b":0.0254,"H2":0.0254},"verdicts":{"H1a":true,"H1b":true,"H2":true}}};/*ENDDATA*/
+const col=(a,i)=>a.map(v=>v[i]),R=D.rep;
+const mv=(M,v)=>M.map(r=>r.reduce((s,x,j)=>s+x*v[j],0));
+function rk4(M,v,dt){const ad=(a,b,c)=>a.map((x,i)=>x+c*b[i]);const k1=mv(M,v),k2=mv(M,ad(v,k1,dt/2)),k3=mv(M,ad(v,k2,dt/2)),k4=mv(M,ad(v,k3,dt));return v.map((x,i)=>x+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));}
+const embed=(A,Q,N)=>{const J=[];for(let i=0;i<N;i++){J.push([]);for(let j=0;j<N;j++){let s=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++)s+=Q[a][i]*A[a][b]*Q[b][j];J[i].push(s);}}return J;};
+
+/* ---------- Hero: two-unit circuit (leak 1, mutual inhibition 3) embedded in 3 neurons, J = Q A Q^T, simulated in neuron space ---------- */
+(()=>{
+  const nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);};
+  const q1=nrm([1,.34,.1]);let q2=[-.1,.22,1];const dq=q1.reduce((s,x,i)=>s+x*q2[i],0);q2=nrm(q2.map((x,i)=>x-dq*q1[i]));
+  const Q=[q1,q2],w=3,J=embed([[-1,-w],[-w,-1]],Q,3),lift=(a,b)=>[q1[0]*a+q2[0]*b,q1[1]*a+q2[1]*b,q1[2]*a+q2[2]*b];
+  const E=1.05,trajs=[],s=Math.SQRT1_2,dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+  [0,Math.PI].forEach(side=>[-.62,-.42,-.26,-.13,-.04,.04,.13,.26,.42,.62].forEach((d,k)=>{
+    const th=Math.PI/4+side+d;let y=lift(Math.cos(th),Math.sin(th));const raw=[];
+    for(let i=0;i<4000;i++){const a=q1.reduce((u,x,j)=>u+x*y[j],0),b=q2.reduce((u,x,j)=>u+x*y[j],0);if(Math.abs(a)>E||Math.abs(b)>E)break;raw.push(y);y=rk4(J,y,.004);}
+    const pts=[raw[0]];let acc=0;for(let i=1;i<raw.length;i++){acc+=dist(raw[i],raw[i-1]);if(acc>=.012){pts.push(raw[i]);acc=0;}}
+    trajs.push({pts,off:(k*.37+side)%1});}));
+  const grid=[];for(let i=-4;i<=4;i++){const c=i/4*E;grid.push([lift(c,-E),lift(c,E)],[lift(-E,c),lift(E,c)]);}
+  const quad=[lift(-E,-E),lift(E,-E),lift(E,E),lift(-E,E)],ax=[[1.35,0,0],[0,.6,0],[0,0,1.35]];
+  Kit.scene('#hero',{yaw:.5,pitch:.52,spin:.1,scale:.27,cy:.68,dist:6,draw(g,t){
+    g.path(quad,{fill:'#2997ff',stroke:null,alpha:.08,close:true});
+    grid.forEach(l=>g.path(l,{stroke:'#2997ff',width:1,alpha:.22}));
+    g.path(quad,{stroke:'#2997ff',width:1.2,alpha:.5,close:true});
+    ax.forEach((a,i)=>{g.path([[0,0,0],a],{stroke:'#ffffff',width:1,alpha:.3});const p=g.P(a[0]*1.08,a[1]*1.12,a[2]*1.08),c=g.ctx;c.globalAlpha=.45;c.fillStyle='#fff';c.font='12px system-ui,sans-serif';c.textAlign='center';c.fillText('neuron '+(i+1),p[0],p[1]);c.globalAlpha=1;});
+    trajs.forEach(tr=>{const n=tr.pts.length;g.path(tr.pts,{stroke:'#6cb6ff',width:1.3,alpha:.5});
+      const h=Math.floor(((t*.12+tr.off)%1)*n);
+      for(let k=0;k<22;k++){const i=h-k;if(i<0)break;g.dot(tr.pts[i],k?2.2*(1-k/22):3.8,k?'#9fd2ff':'#ffffff',k?.8*(1-k/22):1);}});
+  }});
+})();
+
+/* ---------- Architecture ---------- */
+Kit.arch('#arch',{width:720,height:400,start:'ctx',order:['in','ctx','sens','choice','out','q','rnn'],kindNames:{flow:'signal flow',excite:'excites',inhibit:'inhibits'},nodes:[
+ {id:'in',x:72,y:150,w:124,h:64,label:'Task inputs',sub:'6 channels',role:'Input',title:'Task inputs',desc:'Two context cues say which feature matters on this trial. Motion and colour evidence then arrive together.',here:'6 channels: 2 cues, motion right and left, red and green. 75 steps of 40 ms; cue on 1.2, off 0.2.'},
+ {id:'lc',x:340,y:150,w:300,h:250,label:'Latent circuit, 8 units',group:true},
+ {id:'ctx',x:265,y:112,shape:'circle',r:42,label:'Context',sub:'2 units',role:'Gate',title:'Context units',desc:'Hold the rule for the trial and inhibit the sensory units of the feature that should be ignored.',here:'Units "ctx motion" and "ctx colour". Mean fitted inhibition onto irrelevant sensory units: '+(-0.5008).toFixed(2)+' (16 networks).'},
+ {id:'sens',x:265,y:222,shape:'circle',r:42,label:'Sensory',sub:'4 units',role:'Evidence',title:'Sensory units',desc:'Carry motion and colour evidence. Each excites the choice it stands for; the irrelevant pair is silenced by context.',here:'Units motion R, motion L, red, green. Mean fitted excitation onto the matching choice: +0.59.'},
+ {id:'choice',x:420,y:167,shape:'circle',r:42,label:'Choice',sub:'2 units',role:'Decision',title:'Choice units',desc:'Collect evidence from the sensory units and settle on right or left.',here:'Units "choice R" and "choice L". Right motion and red both mean "choose right".'},
+ {id:'out',x:648,y:150,w:124,h:64,label:'Choice output',sub:'2 channels',role:'Output',title:'Output',desc:'Each choice unit is read out through one output weight. The output that is higher at the end of the trial is the choice.',here:'2 free read-out weights (w_out) and 6 free input weights (w_in), one per unit.'},
+ {id:'q',x:340,y:345,w:170,h:54,label:'Embedding Q',sub:'50 x 8, orthonormal',role:'Link',title:'Embedding Q',desc:'Says how strongly each circuit unit appears in each neuron, so neuron activity is y = Qx. It also turns any circuit connection into a pattern of change in the big network.',here:'50 x 8 matrix with orthonormal columns. 100 random starts per network, best 10 kept.'},
+ {id:'rnn',x:610,y:345,w:190,h:54,label:'Trained RNN',sub:'50 neurons, 40 E + 10 I',role:'The thing explained',title:'Recurrent network (RNN)',desc:'The large network whose activity the circuit must reproduce. The fit never sees its weights W_rec, so comparing Q^T W_rec Q with w_rec is a real test.',here:'24 trained, 16 learned the task. Match between Q^T W_rec Q and w_rec: r = '+R.conj_r_mean.toFixed(3)+'.'}],
+ edges:[{from:'in',to:'ctx',kind:'flow',label:'w_in'},{from:'in',to:'sens',kind:'flow'},{from:'ctx',to:'sens',kind:'inhibit'},{from:'sens',to:'choice',kind:'excite'},{from:'choice',to:'out',kind:'flow',label:'w_out'},{from:'lc',to:'q',kind:'flow'},{from:'q',to:'rnn',kind:'flow',label:'y = Qx'}]});
+
+/* ---------- Try it ---------- */
+let seed=1;
+function makeQ(N,s){let a=s>>>0;const u=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const g=()=>Math.sqrt(-2*Math.log(u()+1e-12))*Math.cos(2*Math.PI*u());
+  const q1=[],q2=[];for(let i=0;i<N;i++){q1.push(g());q2.push(g());}
+  const nrm=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));let n=nrm(q1);for(let i=0;i<N;i++)q1[i]/=n;
+  const dot=q1.reduce((s,x,i)=>s+x*q2[i],0);for(let i=0;i<N;i++)q2[i]-=dot*q1[i];n=nrm(q2);for(let i=0;i<N;i++)q2[i]/=n;return[q1,q2];}
+function demo(){
+  const w=+document.getElementById('w').value,d=+document.getElementById('d').value,p=+document.getElementById('p').value,N=40,dt=0.02,T=150;
+  document.getElementById('wv').textContent=w.toFixed(2);document.getElementById('dv').textContent=d.toFixed(2);document.getElementById('pv').textContent=(p>0?'+':'')+p.toFixed(2);
+  const A=[[-1,-w+p],[-w,-1]],Q=makeQ(N,seed),J=embed(A,Q,N);
+  let x=[0.5+d,0.5],y=Q[0].map((q,i)=>q*x[0]+Q[1][i]*x[1]);const t=[],x1=[],x2=[],r1=[],r2=[];let gap=0;
+  for(let k=0;k<=T;k++){const a=Q[0].reduce((s,q,i)=>s+q*y[i],0),b=Q[1].reduce((s,q,i)=>s+q*y[i],0);
+    t.push(+(k*dt).toFixed(2));x1.push(x[0]);x2.push(x[1]);r1.push(a);r2.push(b);gap=Math.max(gap,Math.abs(a-x[0]),Math.abs(b-x[1]));x=rk4(A,x,dt);y=rk4(J,y,dt);}
+  Kit.lines('#demoLatent',{title:'40 neurons, read through Q, follow the 2-unit circuit',subtitle:'Solid: the small circuit alone. Dashed: the 40-neuron network, projected on Q. Toy model.',xLabel:'Time (time constants)',yLabel:'Activity',markers:false,noTable:true,digits:3,xDigits:2,
+    series:[{name:'Unit 1',x:t,y:x1},{name:'Neurons via q1',x:t,y:r1,dash:true},{name:'Unit 2',x:t,y:x2},{name:'Neurons via q2',x:t,y:r2,dash:true}]});
+  document.getElementById('ro').firstChild.textContent=gap.toExponential(1);
+}
+['w','d','p'].forEach(id=>document.getElementById(id).oninput=demo);
+document.getElementById('reQ').onclick=()=>{seed++;demo();};demo();
+
+/* ---------- Reproduction ---------- */
+Kit.strip('#strip',{items:[
+ {verdict:'good',id:'R1',what:'A bump of activity persists without input',got:'Drift 0.012 degrees; amplitude within 0.07% of theory'},
+ {verdict:'good',id:'R2',what:'Two bumps collapse into one',got:'Every trial ended with a single bump'},
+ {verdict:'good',id:'R3',what:'Population states form a ring, whatever the neuron layout',got:'Closed loop, also with scrambled neurons; gone with shuffled weights'},
+ {verdict:'good',id:'R4',what:'Rotation cells integrate angular velocity',got:'Held-out r2 above 0.99; landmark error 0.05 degrees'},
+ {verdict:'good',id:'R5',what:'Narrower wiring raises rank; the manifold stays a ring',got:'Rank correlations 0.99 and 0.98; always one ring'},
+ {verdict:'warn',id:'L1',what:'Rank-one wiring confines activity to a plane',got:'Residual 7e-16, but the random control leaked only 3%, under its 10% bar'},
+ {verdict:'good',id:'L2',what:'One activity pattern drives another',got:'Error 2e-7; an orthogonal input drives nothing'},
+ {verdict:'good',id:'L3',what:'A low-rank network can make decisions',got:'98.0% correct; 97.9% hidden in random weights; 49% without the structure'},
+ {verdict:'good',id:'L4',what:'Two rank-one terms make a ring',got:'Radius within 1.4% of theory'},
+ {verdict:'good',id:'B1',what:'A small circuit embedded by Q reproduces the large network exactly',got:'Largest error 2.8e-14'},
+ {verdict:'good',id:'B2',what:'One small connection equals one pattern in the large network',got:'Largest error 3.2e-14'},
+ {verdict:'warn',id:'C0',what:'Control: recover a circuit planted by hand',got:'Weights r = 0.912 (needed 0.95); subspace overlap 0.993'},
+ {verdict:'bad',id:'C1',what:'Trained networks learn the task',got:'Output r2 0.76 over all 24, against 0.93 published'},
+ {verdict:'good',id:'C2',what:'Eight components hold nearly all activity variance',got:'98.4%, against 97.9% published'},
+ {verdict:'warn',id:'C3',what:'An 8-unit circuit fits the activity',got:'Held-out r2 0.927 against a bar of 0.93; published 0.96'},
+ {verdict:'good',id:'C4',what:'The fitted circuit matches real wiring it never saw',got:'r = 0.881, against 0.89 published; above every control'},
+ {verdict:'good',id:'C5',what:'Context inhibits irrelevant inputs; inputs excite their choice',got:'16 of 16 on average; all eight signs right in 4 of 16'},
+ {verdict:'good',id:'C6',what:'The ten best fits agree',got:'r = 0.984, against 0.98 published'},
+ {verdict:'good',id:'C7',what:'Circuits differ more between networks than between fits',got:'Variance ratio 11.3, against 4.3 published'},
+ {verdict:'good',id:'C8',what:'Removing context inhibition lets irrelevant colour leak in',got:'16 of 16 networks, median shift +0.24; not specific within the subspace'},
+ {verdict:'good',id:'C9',what:'Removing red-to-right excitation cuts right choices',got:'16 of 16 networks, median shift -0.29'},
+ {verdict:'good',id:'C10',what:'A decoder misses suppression that the circuit axis shows',got:'Irrelevant-to-relevant response 0.85 on the decoder, 0.18 on the circuit axis'},
+ {verdict:'good',id:'C11',what:'Stimulating the circuit axis shifts choices more',got:'+0.41 against +0.14 on the decoder axis'},
+ {verdict:'good',id:'C12',what:'Activity constrains the circuit beyond the task',got:'Significant in 16 of 16, but weak evidence: shuffled controls failed the task'}]});
+Kit.bars('#cConj',{title:'The fitted circuit matches the real wiring far better than any control',
+  subtitle:'Correlation between fitted 8-unit weights and the network weights seen through Q. Mean of 16 networks; bar on the first column is plus or minus 1 SD.',
+  yLabel:'Correlation',digits:3,yMin:-0.1,yMax:1,catLabel:'Comparison',cats:['Fitted\nembedding','Random\nsubspace','Permuted\nneurons','Permuted\nunit labels'],
+  series:[{name:'Correlation',values:[R.conj_r_mean,R.control_random_subspace_mean,R.control_neuron_permutation_mean,R.control_label_permutation_mean],
+    lo:[+(R.conj_r_mean-R.conj_r_sd).toFixed(4),null,null,null],hi:[+(R.conj_r_mean+R.conj_r_sd).toFixed(4),null,null,null]}],
+  ref:[{y:0.89,label:'published, one network: 0.89'}],note:'Source: results/latent.json'});
+Kit.bars('#cPert',{title:'Perturbations go the predicted way, but are not specific within the subspace',
+  subtitle:'Change in share of choices after removing one fitted connection (median of 16 networks), beside the tail of two control distributions of equal-size changes (95th percentile left, 5th right).',
+  yLabel:'Change in share of choices',digits:3,catLabel:'Perturbation',cats:['Remove context\ninhibition of colour','Remove red to\nright-choice excitation'],
+  series:[{name:'Predicted connection',values:[R.ctx_rnn_effect_median,R.sens_rnn_effect_median]},
+    {name:'Random rank-one change',values:[R.ctx_random_control_p95,R.sens_random_control_p05]},
+    {name:'Random change inside the subspace',values:[R.ctx_within_subspace_control_p95,R.sens_within_subspace_control_p05]}],
+  note:'Source: results/latent.json. Per network (results/diagnostics.json): above the 95th percentile of within-subspace controls in 6 and 5 of 16.'});
+
+/* ---------- Experiments ---------- */
+const fam=['early','late','hybrid'],A1=D.A1,pick=(k,i)=>fam.map(f=>A1[f][k][i]);
+Kit.bars('#cA1',{title:'The circuit shows suppression the sensory neurons do not have',
+  subtitle:'Irrelevant / relevant response (1 = no suppression). Median of 20 networks, 95% interval. Exploratory.',
+  yLabel:'Irrelevant / relevant',digits:2,yMin:0,yMax:1.2,catLabel:'Family',cats:['Early\n(real)','Late\n(none)','Hybrid\n(optional)'],
+  series:[{name:'Fitted circuit',values:pick('ratio_circuit',0),lo:pick('ratio_circuit',1),hi:pick('ratio_circuit',2)},
+    {name:'True sensory neurons',values:pick('ratio_true',0),lo:pick('ratio_true',1),hi:pick('ratio_true',2)},
+    {name:'Data on circuit axes',values:pick('ratio_proj',0),lo:pick('ratio_proj',1),hi:pick('ratio_proj',2)}],
+  note:'Source: A_mechanism summary.json; hybrid from summary_with_optional.json'});
+const ang=[0,22.5,45,67.5,90],A2=D.A2,ser=(name,k,ci,dash)=>({name,x:ang,y:col(A2[k],0),lo:col(A2[k],1),hi:col(A2[k],2),colorIndex:ci,dash});
+Kit.lines('#cA2',{title:'Recovery falls with mixing; fit quality stays flat',
+  subtitle:'Median of 10 planted networks, 95% interval. Exploratory.',
+  xLabel:'Mixing angle (0 = none, 90 = random)',yLabel:'Correlation or r2',digits:3,yMin:0.2,yMax:1,xTicks:ang,
+  series:[ser('Recovery of true weights','recovery',0),ser('Fit r2','r2',1),ser('Agreement of best fits','agree',3)],
+  note:'Source: A_mechanism summary.json, E2 arm A'});
+const Ms=[12,25,50,100,200],B1=D.B1,B2=D.B2,sB=(name,a,ci,dash)=>({name,x:Ms,y:col(a,0),lo:col(a,1),hi:col(a,2),colorIndex:ci,dash});
+Kit.tabs('#tB1',['Drift','Error bars'],i=>{
+  if(i===0)Kit.lines('#cB1',{title:'Fewer neurons, more drift; fit quality gives no warning',
+    subtitle:'Mean of 10 networks, 95% interval; noisy recordings. 12 and 100 neurons are secondary runs.',
+    xLabel:'Neurons recorded (of 200)',yLabel:'Correlation or r2',xLog:true,digits:3,yMin:0.4,yMax:1,
+    series:[sB('Agreement with full-data circuit',B1.real.agree,0),sB('Fit r2',B1.real.r2_clean,1),sB('Agreement with other networks',B1.real.agree_others,2,true)],
+    note:'Source: B_robustness summary_with_extended.json, e1'});
+  else{const h=B1.H1b,s=B1.s100,pc=v=>+(v*100).toFixed(1),tri=(a,b,k)=>[pc(a[k]),pc(b[k])];
+    Kit.bars('#cB1',{title:'The published-style error bar misses about half the weights',
+    subtitle:'Share of 64 full-data weights inside best fit plus or minus 2 SE. Mean of 10 networks, 95% interval. 100-start bars are secondary, recomputed from saved fits.',
+    yLabel:'Coverage',unit:'%',digits:1,yMin:0,yMax:100,catLabel:'Neurons',cats:['25 neurons','50 neurons'],
+    series:[{name:'Top 10 of 30 fits',values:tri(h.M25.cover_seed,h.M50.cover_seed,0),lo:tri(h.M25.cover_seed,h.M50.cover_seed,1),hi:tri(h.M25.cover_seed,h.M50.cover_seed,2)},
+      {name:'Jackknife',values:tri(h.M25.cover_jack,h.M50.cover_jack,0),lo:tri(h.M25.cover_jack,h.M50.cover_jack,1),hi:tri(h.M25.cover_jack,h.M50.cover_jack,2)},
+      {name:'Top 10 of 100 fits (secondary)',values:tri(s.M25,s.M50,0),lo:tri(s.M25,s.M50,1),hi:tri(s.M25,s.M50,2)}],
+    note:'Source: B_robustness summary.json, H1b; 100-start values: see SOURCES.md'});}
+});
+Kit.tabs('#tB2',['By model','Effect sizes'],i=>{
+  if(i===0)Kit.lines('#cB2',{title:'The relaxed embedding drifts less when neurons are few',
+    subtitle:'Agreement with the full-data circuit. Mean of 10 networks, 95% interval. Planned test: 25 and 200 neurons.',
+    xLabel:'Neurons recorded (of 200)',yLabel:'Agreement',xLog:true,digits:3,yMin:0.4,yMax:1,
+    series:[sB('Published, rescaled (baseline)',B2.P,0),sB('Relaxed, no penalty',B2.R0,1,true),sB('Relaxed, with penalty',B2.R,2)],
+    note:'Source: B_robustness summary_with_extended.json, e2'});
+  else{const H=B2.H2,row=(label,k,group,note)=>({label,est:H[k][0],lo:H[k][1],hi:H[k][2],group,note});
+    Kit.forest('#cB2',{title:'A real gain, and a baseline step that backfired',
+    subtitle:'Differences in agreement, 25 neurons unless stated. Mean of 10 networks, 95% interval.',
+    xLabel:'Difference in agreement',digits:3,groups:['Planned','Secondary'],labelWidth:150,
+    rows:[row('Gain over baseline','gain_M25',0,'relaxed minus baseline; needed at least 0.05'),row('Loss, all neurons','loss_all_neurons',0,'baseline minus relaxed, 200 neurons; allowed at most 0.02'),
+      row('Rescaling effect','rescaling_alone_M25',1,'baseline with minus without rescaling'),row('Penalty effect','free_vs_penalty_M25',1,'relaxed with minus without penalty')],
+    note:'Source: B_robustness summary.json, H2'});}
+});
+</script></body></html>

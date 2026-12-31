@@ -1,0 +1,23 @@
+# environments and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.compile_cache*/
+.tmp/
+*.pyc
+# model weights and downloaded data (regenerate with the run scripts)
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+data/
+smoke/
+smoke_output/
+# papers and third-party reference material are not redistributed: see README for links
+*.pdf
+# site sources that are inlined into docs/index.html
+docs/page.src.html
+# run logs
+logs/
+*.log
+.pytest_tmp/

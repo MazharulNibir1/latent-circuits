@@ -1,0 +1,9 @@
+{
+ "seed": 0, "N": 64, "J0": -6.0, "J1": 4.0, "I0": 1.0, "dt": 0.05,
+ "n_cues": 32, "free_time": 100, "two_bump_kappa": 4.0, "two_bump_trials": 32, "manifold_angles": 72,
+ "kappas": [1, 1.5, 2, 3, 4, 6, 8, 12, 16], "N_kappa": 256, "rank_tol": 0.01, "variance_level": 0.99,
+ "rotation_fraction": 0.5, "delta": 0.5, "beta": 1.0, "warmup": 20, "cue": 0.5,
+ "velocity_trials": 32, "velocity_time": 200, "velocity_sd": 0.2, "velocity_corr_time": 10,
+ "landmark_strength": 1.0, "landmark_time": 20,
+ "smoke": {"n_cues": 8, "free_time": 20, "two_bump_trials": 8, "kappas": [1, 4, 16], "velocity_trials": 8, "velocity_time": 50}
+}

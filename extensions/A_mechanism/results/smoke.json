@@ -1,0 +1,34 @@
+{
+ "fit_e1": {
+  "job_minutes": 48.7197470664978,
+  "fits": 1000,
+  "finite": true,
+  "peak_gb": 3.336568832
+ },
+ "control_e1": {
+  "job_minutes": 20.33458153406779,
+  "fits": 300,
+  "finite": true,
+  "peak_gb": 1.883242496
+ },
+ "fit_e2": {
+  "job_minutes": 43.9383856455485,
+  "fits": 1000,
+  "finite": true,
+  "peak_gb": 3.430940672
+ },
+ "oracle_e2": {
+  "job_minutes": 115.993177096049,
+  "fits": 1000,
+  "finite": true,
+  "peak_gb": 4.88636416
+ },
+ "fit_e2_N200": {
+  "job_minutes": 23.859084049860638,
+  "fits": 300,
+  "finite": true,
+  "peak_gb": 3.909091328
+ },
+ "plant_minutes_per_3000_steps": 4.5178141593933105,
+ "ram_gb": 1.574784
+}

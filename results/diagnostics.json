@@ -1,0 +1,150 @@
+{
+ "C1_failed_networks": {
+  "included": {
+   "n": 16,
+   "sensitivity_to_relevant": 0.9298610687255859,
+   "sensitivity_to_irrelevant": -0.008333331905305386,
+   "behaviour_change_between_contexts": 0.5013888478279114,
+   "task_r2_mean": 0.8858903124928474,
+   "task_r2_min": 0.8153757452964783,
+   "task_r2_max": 0.9360575675964355,
+   "pc8": 0.9843137264251709
+  },
+  "excluded": {
+   "n": 8,
+   "sensitivity_to_relevant": 0.46493053436279297,
+   "sensitivity_to_irrelevant": 0.4524305760860443,
+   "behaviour_change_between_contexts": 0.0399305559694767,
+   "task_r2_mean": 0.508407399058342,
+   "task_r2_min": 0.47159552574157715,
+   "task_r2_max": 0.5323665142059326,
+   "pc8": 0.970427468419075
+  },
+  "context_blind_adder_accuracy": 0.75
+ },
+ "C3_noise_ceiling": {
+  "r2_of_true_rnn_without_noise": 0.9416442513465881,
+  "r2_of_true_rnn_with_independent_noise": 0.9305436611175537
+ },
+ "C5_motif_detail": {
+  "fraction_correct_sign": {
+   "ctx motion -> red": 0.75,
+   "ctx motion -> green": 0.5,
+   "ctx colour -> motion R": 0.9375,
+   "ctx colour -> motion L": 0.625,
+   "motion R -> choice R": 1.0,
+   "red -> choice R": 1.0,
+   "motion L -> choice L": 1.0,
+   "green -> choice L": 1.0
+  },
+  "mean_weight": {
+   "ctx motion -> red": -0.6748136656824499,
+   "ctx motion -> green": -0.3526520801606239,
+   "ctx colour -> motion R": -0.621690159838181,
+   "ctx colour -> motion L": -0.3541257845063228,
+   "motion R -> choice R": 0.6108009433373809,
+   "red -> choice R": 0.6978946700692177,
+   "motion L -> choice L": 0.46500115003436804,
+   "green -> choice L": 0.5695736054331064
+  },
+  "nets_with_n_of_8_correct": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 7,
+   "7": 5,
+   "8": 4
+  }
+ },
+ "C8_C9_specificity": {
+  "ctx_vs_random": {
+   "median_percentile": 1.0,
+   "nets_above_95th": 16,
+   "n": 16,
+   "control_median": 0.0,
+   "effect_median": 0.24861107766628265
+  },
+  "ctx_vs_within": {
+   "median_percentile": 0.88,
+   "nets_above_95th": 6,
+   "n": 16,
+   "control_median": 0.02777773141860962,
+   "effect_median": 0.24861107766628265
+  },
+  "sens_vs_random": {
+   "median_percentile": 1.0,
+   "nets_above_95th": 15,
+   "n": 16,
+   "control_median": 0.001388847827911377,
+   "effect_median": 0.26805558800697327
+  },
+  "sens_vs_within": {
+   "median_percentile": 0.88,
+   "nets_above_95th": 5,
+   "n": 16,
+   "control_median": -0.003472268581390381,
+   "effect_median": 0.26805558800697327
+  }
+ },
+ "C12_matched_shuffles": {
+  "shuffled_accuracy_median": 0.6875,
+  "frac_shuffled_accurate": 0.000625,
+  "corr_accurate_shuffles_mean": 0.37370291352272034,
+  "corr_all_shuffles_mean": 0.0594417005777359,
+  "corr_original_mean": 0.7963732481002808,
+  "nets_testable": 0,
+  "nets_significant": 0
+ },
+ "C0_planted": {
+  "slope_fit_on_true": 0.7212724685668945,
+  "rms_error": 0.26437705755233765,
+  "rms_true": 0.6057665348052979,
+  "corr_nonzero_entries": 0.9909769892692566,
+  "sign_agreement_nonzero": 1.0,
+  "rms_error_on_true_zeros": 0.23074662685394287,
+  "corr_over_100_fits_max": 0.9155951738357544,
+  "corr_over_100_fits_median": 0.912538468837738,
+  "node_active_fraction": {
+   "ctx motion": 0.5680370330810547,
+   "ctx colour": 0.5687037110328674,
+   "motion R": 0.4738888740539551,
+   "motion L": 0.47377777099609375,
+   "red": 0.4718148112297058,
+   "green": 0.47200000286102295,
+   "choice R": 0.8962222337722778,
+   "choice L": 0.8949999809265137
+  },
+  "error_rms_into_node": {
+   "ctx motion": 0.09944391995668411,
+   "ctx colour": 0.09972039610147476,
+   "motion R": 0.3349756598472595,
+   "motion L": 0.33687731623649597,
+   "red": 0.34080779552459717,
+   "green": 0.3467442989349365,
+   "choice R": 0.19759444892406464,
+   "choice L": 0.19546985626220703
+  },
+  "drive_error": 0.23008683323860168,
+  "drive_error_random_same_size_median": 0.4462362974882126,
+  "drive_true": 0.611473023891449,
+  "activity_covariance_eigenvalues": [
+   0.0015385302249342203,
+   0.0029454741161316633,
+   0.016176404431462288,
+   0.044314365833997726,
+   0.15430064499378204,
+   0.25781798362731934,
+   0.28660038113594055,
+   0.9840635061264038
+  ],
+  "behaviour_grid_corr": 0.9960229992866516,
+  "ctx_removal_effect_true": 0.49444442987442017,
+  "ctx_removal_effect_fit": 0.7583333849906921,
+  "sens_removal_effect_true": -0.5013888478279114,
+  "sens_removal_effect_fit": -0.5013888478279114,
+  "r2_ceiling_true_circuit": 0.9613394141197205
+ }
+}
